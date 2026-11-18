@@ -12,6 +12,8 @@ export interface Project {
   /** Discipline filter (Software / AI/ML / Embedded) for personal/club projects. */
   subcategory?: "software" | "ml" | "embedded";
   badge?: string;
+  /** Highlighted as a main project (shown first, with an accent). */
+  featured?: boolean;
   externalLinks?: {
     label: string;
     url: string;
@@ -19,11 +21,8 @@ export interface Project {
 }
 
 export const projects: Project[] = [
-  // Array order is display order: personal/club first (featured ones at the top), then school.
-
-  // ======================
-  // PERSONAL / CLUB
-  // ======================
+  // Array order is display order. In the All tab, everything after spatial-mapper sits behind "See more"
+  // (see COLLAPSE_AFTER in Projects.tsx). featured: true marks the main projects.
 
   {
     id: "partnerup",
@@ -44,7 +43,8 @@ export const projects: Project[] = [
     ],
     externalLinks: [{ label: "GitHub", url: "https://github.com/krishbhagirath/partner-system" }],
     category: "personal",
-    subcategory: "software"
+    subcategory: "software",
+    featured: true
   },
 
   {
@@ -67,7 +67,8 @@ export const projects: Project[] = [
     ],
     externalLinks: [{ label: "Paper", url: "https://drive.google.com/file/d/1ayrYl8K3ZTCnZo7HGaIv4jEMrXu4T92v/view" }],
     category: "personal",
-    subcategory: "ml"
+    subcategory: "ml",
+    featured: true
   },
 
   {
@@ -100,7 +101,8 @@ export const projects: Project[] = [
     ],
     externalLinks: [{ label: "GitHub", url: "https://github.com/McMasterAI-Society/DeepFakeDetector" }],
     category: "personal",
-    subcategory: "ml"
+    subcategory: "ml",
+    featured: true
   },
 
   {
@@ -131,7 +133,63 @@ export const projects: Project[] = [
     ],
     externalLinks: [{ label: "GitHub", url: "https://github.com/krishbhagirath/nn-accelerator" }],
     category: "personal",
-    subcategory: "embedded"
+    subcategory: "embedded",
+    featured: true
+  },
+
+  {
+    id: "resumax",
+    title: "Resumax",
+    description: "Chrome extension that tailors a one-page resume to any job posting in about 17 seconds.",
+    thumbnail: "/resumax.svg",
+    images: ["/resumax.svg"],
+    tags: [
+      "Python", "FastAPI", "JavaScript", "Chrome Extension (MV3)", "LaTeX", "Claude API",
+      "pdfplumber", "Playwright", "pytest"
+    ],
+    overview: "Resumax reads the job posting you're on, picks the most relevant points from an experience bank, and compiles a one-page LaTeX resume. A preview lets you swap, reorder, add or reword points before anything compiles.",
+    details: [
+      "• One Claude call (~7.6K tokens) per resume: a local scorer ranks every bullet, and the model only re-ranks the top 40.",
+      "• Closed-loop LaTeX layout optimizer that measures the compiled PDF; it fit all 110 generated resumes on one page in a median of 1 compile.",
+      "• Preview-first editing in the extension: drag to reorder, edit wording, remove or add experiences and points, then build once.",
+      "• Localhost API hardened against DNS rebinding, CORS abuse and LaTeX injection, covered by an automated test suite."
+    ],
+    externalLinks: [{ label: "GitHub", url: "https://github.com/krishbhagirath/resume-extension" }],
+    category: "personal",
+    subcategory: "software",
+    featured: true
+  },
+
+  {
+    id: "gitcheck",
+    title: ".gitCheck",
+    description: "AI judging engine that checks hackathon claims against GitHub history.",
+    thumbnail: "/gitchecklogo.png",
+    images: [
+      "/gitchecklogo.png",
+      "https://www.youtube.com/watch?v=PPvSAhMUhZY",
+      "/gitcheckprojects.png",
+      "/gitcheckSAB.png",
+      "/gitcheckAnalysis.png",
+      "/gitcheckTU.png",
+      "/gitcheckFlag.png"
+    ],
+    tags: ["LangChain", "LangGraph", "Gemini Pro", "FastAPI", "Next.js 15", "PyGithub", "BeautifulSoup4"],
+    overview: ".gitCheck is an AI-driven integrity verification engine designed to automate hackathon judging. It employs a multi-agent orchestration layer to cross-reference Devpost submissions with real-time GitHub activity, ensuring projects are original and built within the competition window.",
+    details: [
+      "• Multi-Agent Orchestration: Architected a system using LangChain and LangGraph to coordinate specialized AI agents for deep semantic analysis of code and documentation.",
+      "• Server-Side Analysis: Integrated GitHub REST API for real-time repository auditing of commits, languages, and file trees without cloning overhead.",
+      "• Dual-Verification System: Cross-references Devpost feature claims with GitHub commit timelines to ensure chronological accuracy and implementation validity.",
+      "• Feature Investigator: Built a Google Gemini Pro agent to perform AI-driven code-to-documentation analysis, identifying 'Weighted Claims' vs secondary utilities.",
+      "• Scalable Backend: Engineered a high-volume judging pipeline using Next.js 15 and Python/FastAPI, featuring a secure multi-tenant dashboard with Auth0 and Prisma."
+    ],
+    externalLinks: [
+      { label: "GitHub", url: "https://github.com/krishbhagirath/GitCheck" },
+      { label: "Devpost", url: "https://devpost.com/software/gitcheck" },
+      { label: "Live Site", url: "https://gdg-gitcheck.vercel.app" }
+    ],
+    category: "personal",
+    subcategory: "software"
   },
 
   {
@@ -167,38 +225,6 @@ export const projects: Project[] = [
     externalLinks: [{ label: "GitHub", url: "https://github.com/krishbhagirath/food-tracker" }],
     category: "personal",
     subcategory: "embedded"
-  },
-
-  {
-    id: "gitcheck",
-    title: ".gitCheck",
-    description: "AI judging engine that checks hackathon claims against GitHub history.",
-    thumbnail: "/gitchecklogo.png",
-    images: [
-      "/gitchecklogo.png",
-      "https://www.youtube.com/watch?v=PPvSAhMUhZY",
-      "/gitcheckprojects.png",
-      "/gitcheckSAB.png",
-      "/gitcheckAnalysis.png",
-      "/gitcheckTU.png",
-      "/gitcheckFlag.png"
-    ],
-    tags: ["LangChain", "LangGraph", "Gemini Pro", "FastAPI", "Next.js 15", "PyGithub", "BeautifulSoup4"],
-    overview: ".gitCheck is an AI-driven integrity verification engine designed to automate hackathon judging. It employs a multi-agent orchestration layer to cross-reference Devpost submissions with real-time GitHub activity, ensuring projects are original and built within the competition window.",
-    details: [
-      "• Multi-Agent Orchestration: Architected a system using LangChain and LangGraph to coordinate specialized AI agents for deep semantic analysis of code and documentation.",
-      "• Server-Side Analysis: Integrated GitHub REST API for real-time repository auditing of commits, languages, and file trees without cloning overhead.",
-      "• Dual-Verification System: Cross-references Devpost feature claims with GitHub commit timelines to ensure chronological accuracy and implementation validity.",
-      "• Feature Investigator: Built a Google Gemini Pro agent to perform AI-driven code-to-documentation analysis, identifying 'Weighted Claims' vs secondary utilities.",
-      "• Scalable Backend: Engineered a high-volume judging pipeline using Next.js 15 and Python/FastAPI, featuring a secure multi-tenant dashboard with Auth0 and Prisma."
-    ],
-    externalLinks: [
-      { label: "GitHub", url: "https://github.com/krishbhagirath/GitCheck" },
-      { label: "Devpost", url: "https://devpost.com/software/gitcheck" },
-      { label: "Live Site", url: "https://gdg-gitcheck.vercel.app" }
-    ],
-    category: "personal",
-    subcategory: "software"
   },
 
   {
@@ -291,6 +317,27 @@ export const projects: Project[] = [
   },
 
   {
+    id: "spatial-mapper",
+    title: "Spatial Mapper",
+    description: "Rotating time-of-flight scanner that turns 360° sweeps into 3D point clouds.",
+    thumbnail: "/spatial-mapper-vl53l1x.jpg",
+    images: ["/spatial-mapper-vl53l1x.jpg"],
+    tags: ["C", "Embedded C", "MATLAB", "I2C", "UART", "GPIO", "MSP432E401Y", "VL53L1X", "Time-of-Flight"],
+    overview: "Spatial Mapper is an embedded sensing system that rotates a VL53L1X time-of-flight sensor on a motor, driven by an MSP432E401Y microcontroller, to capture 360° distance scans and rebuild the surrounding space as an XYZ point cloud in MATLAB.",
+    details: [
+      "• Generated 360° spatial maps from 32-point scans by configuring register-level I2C, GPIO, and time-of-flight sensor interfaces.",
+      "• Streamed scan data at 115200 baud over UART, synchronized with motor control, all in embedded C.",
+      "• Produced XYZ point clouds in MATLAB from successive scans, with sensor calibration verified on an oscilloscope.",
+      "\nThe card image shows the VL53L1X time-of-flight sensor used for ranging (product photo: Adafruit)."
+    ],
+    category: "school"
+  },
+
+  // ======================
+  // SEE MORE (collapsed in the All tab)
+  // ======================
+
+  {
     id: "pawgress",
     title: "PawGress",
     description: "Gamified habit tracker with personalized coaching from Cohere.",
@@ -346,27 +393,6 @@ export const projects: Project[] = [
     externalLinks: [{ label: "View DECA Business Report", url: "/decareport.pdf" }],
     category: "personal",
     subcategory: "embedded"
-  },
-
-  // ======================
-  // SCHOOL
-  // ======================
-
-  {
-    id: "spatial-mapper",
-    title: "Spatial Mapper",
-    description: "Rotating time-of-flight scanner that turns 360° sweeps into 3D point clouds.",
-    thumbnail: "/spatial-mapper-vl53l1x.jpg",
-    images: ["/spatial-mapper-vl53l1x.jpg"],
-    tags: ["C", "Embedded C", "MATLAB", "I2C", "UART", "GPIO", "MSP432E401Y", "VL53L1X", "Time-of-Flight"],
-    overview: "Spatial Mapper is an embedded sensing system that rotates a VL53L1X time-of-flight sensor on a motor, driven by an MSP432E401Y microcontroller, to capture 360° distance scans and rebuild the surrounding space as an XYZ point cloud in MATLAB.",
-    details: [
-      "• Generated 360° spatial maps from 32-point scans by configuring register-level I2C, GPIO, and time-of-flight sensor interfaces.",
-      "• Streamed scan data at 115200 baud over UART, synchronized with motor control, all in embedded C.",
-      "• Produced XYZ point clouds in MATLAB from successive scans, with sensor calibration verified on an oscilloscope.",
-      "\nThe card image shows the VL53L1X time-of-flight sensor used for ranging (product photo: Adafruit)."
-    ],
-    category: "school"
   },
 
   {

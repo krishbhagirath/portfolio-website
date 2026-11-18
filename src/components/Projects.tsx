@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { ArrowRight, Github, FileText } from "lucide-react";
+import { ArrowRight, ChevronDown, Github, FileText, Star } from "lucide-react";
 import { projects } from "@/content/projects";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
@@ -22,16 +22,24 @@ const PROJECT_FILTERS: { value: ProjectFilter; label: string }[] = [
   { value: "school", label: "School" },
 ];
 
+// In the All tab, projects after this one sit behind "See more". Other tabs always show everything.
+const COLLAPSE_AFTER = "spatial-mapper";
+
 export const Projects = () => {
   const [filter, setFilter] = useState<ProjectFilter>("all");
+  const [showMore, setShowMore] = useState(false);
 
-  // projects.ts is already in display order (personal before school), so filtering keeps that order.
+  // projects.ts is already in display order, so filtering keeps that order.
   const filteredProjects = useMemo(() => {
     if (filter === "all") return projects;
     if (filter === "school") return projects.filter((p) => p.category === "school");
 
     return projects.filter((p) => p.category === "personal" && p.subcategory === filter);
   }, [filter]);
+
+  const cut = filter === "all" ? projects.findIndex((p) => p.id === COLLAPSE_AFTER) + 1 : 0;
+  const hiddenCount = cut > 0 ? filteredProjects.length - cut : 0;
+  const visibleProjects = hiddenCount > 0 && !showMore ? filteredProjects.slice(0, cut) : filteredProjects;
 
   return (
     <section id="projects" className="py-24 px-6 sm:px-8 lg:px-12">
@@ -60,8 +68,8 @@ export const Projects = () => {
         </div>
 
         {/* Project Grid */}
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {filteredProjects.map((project) => {
+        <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+          {visibleProjects.map((project) => {
             const githubLink = project.externalLinks?.find((link) => link.label === "GitHub");
             const devpostLink = project.externalLinks?.find((link) => link.label === "Devpost");
             const paperLink = project.externalLinks?.find((link) => link.label === "Paper");
@@ -70,21 +78,32 @@ export const Projects = () => {
             return (
               <Dialog key={project.id}>
                 <DialogTrigger asChild>
-                  <div className="group cursor-pointer flex flex-col h-full rounded-lg overflow-hidden">
+                  <div
+                    className={`group cursor-pointer flex flex-col h-full rounded-lg overflow-hidden transition-shadow ${
+                      project.featured
+                        ? "ring-1 ring-foreground/35 shadow-[0_0_24px_-8px_hsl(var(--foreground)/0.35)] hover:ring-foreground/60"
+                        : "ring-1 ring-transparent hover:ring-foreground/20"
+                    }`}
+                  >
                     {/* Image Section - Light Gray Background */}
-                    <div className="relative w-full rounded-t-lg overflow-hidden bg-gray-200 aspect-[16/9]">
+                    <div className="relative w-full overflow-hidden bg-gray-200 aspect-[16/9]">
                       <img
                         src={project.thumbnail}
                         alt={project.title}
-                        className="w-full h-full object-cover scale-102 group-hover:scale-115 transition-transform duration-500"
+                        className="w-full h-full object-cover scale-102 group-hover:scale-110 transition-transform duration-500"
                       />
+                      {project.featured && (
+                        <span className="absolute left-2 top-2 flex items-center gap-1 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider rounded bg-background/85 text-foreground border border-foreground/25 backdrop-blur-sm">
+                          <Star className="w-3 h-3 fill-current" /> Featured
+                        </span>
+                      )}
                     </div>
 
                     {/* Content Section - Dark Gray Background */}
-                    <div className="flex flex-col flex-1 bg-secondary p-6 rounded-b-lg">
+                    <div className="flex flex-col flex-1 bg-secondary p-4">
                       {/* Title + Badge */}
-                      <div className="flex items-center gap-2 mb-3">
-                        <h3 className="text-xl font-light text-foreground leading-tight">
+                      <div className="flex flex-wrap items-center gap-2 mb-2">
+                        <h3 className="text-lg font-light text-foreground leading-tight">
                           {project.title}
                         </h3>
                         {project.badge && (
@@ -94,15 +113,14 @@ export const Projects = () => {
                         )}
                       </div>
 
-
                       {/* Description */}
-                      <p className="text-sm text-muted-foreground font-light mb-6 flex-1 leading-relaxed">
+                      <p className="text-xs text-muted-foreground font-light mb-4 flex-1 leading-relaxed line-clamp-3">
                         {project.description}
                       </p>
 
                       {/* Buttons */}
                       <div className="flex gap-2">
-                        <button className="flex-1 py-3 px-4 rounded-lg bg-foreground text-background border border-foreground font-light hover:opacity-90 transition-opacity">
+                        <button className="flex-1 py-2 px-3 text-sm rounded-md bg-foreground text-background border border-foreground font-light hover:opacity-90 transition-opacity">
                           View Project
                         </button>
                         {primaryRepoLink && (
@@ -111,14 +129,15 @@ export const Projects = () => {
                             target="_blank"
                             rel="noopener noreferrer"
                             onClick={(e) => e.stopPropagation()}
-                            className="py-3 px-4 rounded-lg border border-foreground/20 hover:border-foreground/40 hover:bg-foreground/5 transition-all flex items-center justify-center"
+                            aria-label={primaryRepoLink.label}
+                            className="py-2 px-3 rounded-md border border-foreground/20 hover:border-foreground/40 hover:bg-foreground/5 transition-all flex items-center justify-center"
                           >
                             {primaryRepoLink.label === "Devpost" ? (
                               <DevpostIcon />
                             ) : primaryRepoLink.label === "Paper" ? (
-                              <FileText className="w-5 h-5 text-foreground" />
+                              <FileText className="w-4 h-4 text-foreground" />
                             ) : (
-                              <Github className="w-5 h-5 text-foreground" />
+                              <Github className="w-4 h-4 text-foreground" />
                             )}
                           </a>
                         )}
@@ -273,6 +292,19 @@ export const Projects = () => {
             );
           })}
         </div>
+
+        {hiddenCount > 0 && (
+          <div className="mt-8 flex justify-center">
+            <button
+              onClick={() => setShowMore((v) => !v)}
+              aria-expanded={showMore}
+              className="flex items-center gap-2 px-4 py-2 text-sm rounded-md border border-foreground/20 font-light hover:border-foreground/40 hover:bg-foreground/5 transition"
+            >
+              {showMore ? "Show less" : `See more (${hiddenCount})`}
+              <ChevronDown className={`w-4 h-4 transition-transform ${showMore ? "rotate-180" : ""}`} />
+            </button>
+          </div>
+        )}
       </div>
     </section>
   );

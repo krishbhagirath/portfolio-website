@@ -70,6 +70,18 @@ export const workExperience: ExperienceItem[] = [
     ]
   },
   {
+    title: "Software Developer",
+    organization: "McMaster Exoskeleton",
+    period: "Oct 2026 - Present",
+    logo: "/macexo.jpg",
+    github: "https://github.com/macexo/exoskeleton-ml",
+    responsibilities: [
+      "Trained the team's PyTorch TCN that maps 28 IMU and joint-angle signals to 4 hip and knee torques, and implemented leave-one-subject-out cross-validation after finding one subject drove model selection.",
+      "Benchmarked ONNX Runtime at 2.3 ms vs. 9.0 ms for PyTorch per inference (3.9× faster) to size the model for a 5 ms Raspberry Pi budget.",
+      "Audited ~2K lines of Raspberry Pi inference code, catching 5 integration bugs including a safety-critical joint swap and a model-export mismatch that crashed every serial inference call.",
+    ]
+  },
+  {
     title: "Computer Vision Subteam",
     organization: "McMaster Robosub",
     period: "Feb 2025 - Sep 2025",

@@ -15,7 +15,7 @@ export default {
     extend: {
       fontFamily: {
         'serif': ['Playfair Display', 'serif'],
-        'sans': ['Inter', 'sans-serif'],
+        'sans': ['Gabarito', 'sans-serif'],
         'inter': ['Inter', 'sans-serif'],
       },
       colors: {

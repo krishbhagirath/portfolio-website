@@ -1,0 +1,42 @@
+.desk { position: fixed; inset: 0; z-index: 50; overflow: hidden; background: #111315; color: #f3f2ee; font: 400 16px/1.4 Gabarito, sans-serif; touch-action: manipulation; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; transition: opacity .6s; }
+.desk[data-leaving=true] { opacity: 0; pointer-events: none; }
+.desk :focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+.desk-stage { position: absolute; inset: 0; overflow: hidden; animation: desk-in .8s both; }
+@keyframes desk-in { from { opacity: 0; } }
+.desk-stage > * { position: absolute !important; inset: 0; }
+.desk-stage > canvas { pointer-events: none; z-index: 1; }
+
+.desk-bar { position: absolute; z-index: 3; inset: 0 0 auto; display: flex; align-items: center; justify-content: space-between; pointer-events: none; padding: calc(12px + env(safe-area-inset-top)) max(28px, env(safe-area-inset-right)) 0 max(28px, env(safe-area-inset-left)); }
+.desk-bar b { font-weight: 600; }
+.desk-bar button { pointer-events: auto; padding: 10px 0; color: #c4c5c1; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: #7f8180; }
+.desk-bar button:hover { color: #fff; }
+.desk-sit { position: absolute; z-index: 3; left: 50%; bottom: calc(26px + env(safe-area-inset-bottom)); transform: translateX(-50%); padding: 12px 22px; border-radius: 10px; background: #f3f2ee; color: #0b0c0c; font-weight: 600; transition: background .2s; }
+.desk-sit:hover { background: #fff; }
+.desk-sit[data-seated=true] { background: #3a4042; color: #fff; }
+.desk-tip { position: absolute; z-index: 3; left: 0; top: 0; max-width: calc(100vw - 16px); padding: 6px 11px; border-radius: 8px; background: #f3f2ee; color: #0b0c0c; font-size: 15px; white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity .15s; }
+
+/* The page on the monitor. It is laid out at 1200 x 750 and scaled down by the 3D scene. */
+.desk-screen { position: relative; width: 1200px; height: 750px; display: grid; place-items: center; overflow: hidden; background: #070808; backface-visibility: hidden; }
+.desk-screen canvas { position: absolute; inset: 0; }
+.desk-screen form { position: relative; width: 380px; text-align: center; transition: opacity .3s; }
+.desk-screen.is-in form { opacity: 0; }
+.desk-screen h1 { margin-bottom: 26px; font: 700 46px/1 Gabarito, sans-serif; letter-spacing: -.01em; }
+.desk-screen label { display: block; margin-bottom: 14px; text-align: left; font-size: 19px; color: #b4b6b3; }
+.desk-screen input { display: block; width: 100%; margin-top: 5px; padding: 12px 15px; border: 2px solid #353a3c; border-radius: 10px; background: #15181a; color: #f3f2ee; font-size: 23px; line-height: 1.3; outline: 0; user-select: text; -webkit-user-select: text; }
+.desk-screen input:focus { border-color: #f3f2ee; }
+.desk-screen input[name=password] { -webkit-text-security: disc; }
+.desk-screen form button { width: 100%; margin-top: 8px; padding: 13px; border-radius: 10px; background: #f3f2ee; color: #0b0c0c; font-size: 22px; line-height: 1.3; font-weight: 600; }
+.desk-screen form button:hover { background: #fff; }
+.desk-screen form p { min-height: 28px; margin-top: 14px; font-size: 19px; color: #d8d9d5; }
+.desk-screen form.is-wrong { animation: desk-no .35s; }
+@keyframes desk-no { 25% { transform: translateX(-10px); } 50% { transform: translateX(9px); } 75% { transform: translateX(-5px); } }
+/* Bigger controls when the monitor is drawn small, as on phones */
+.desk-screen.is-small form { width: 980px; }
+.desk-screen.is-small h1 { display: none; }
+.desk-screen.is-small label { margin-bottom: 14px; font-size: 46px; line-height: 1.2; }
+.desk-screen.is-small input { padding: 28px 26px; border-width: 4px; border-radius: 20px; font-size: 54px; }
+.desk-screen.is-small form button { padding: 30px; border-radius: 20px; font-size: 54px; line-height: 1.2; }
+.desk-screen.is-small form p { min-height: 56px; margin-top: 10px; font-size: 44px; line-height: 1.2; }
+/* Phone held sideways: keep the button off the monitor */
+@media (max-height: 560px) { .desk-sit[data-seated=true] { left: max(28px, env(safe-area-inset-left)); bottom: calc(18px + env(safe-area-inset-bottom)); transform: none; } }
+@media (max-width: 760px) { .desk-bar { padding-left: 20px; padding-right: 20px; } }

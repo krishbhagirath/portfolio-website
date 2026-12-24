@@ -35,7 +35,14 @@ const Index = () => {
     setDesk(false);
   }, []);
 
-  const backToDesk = () => {
+  // Logging out goes back to the desk, and a refresh stays there until the next login.
+  const logOut = () => {
+    try {
+      sessionStorage.removeItem(ENTERED);
+    } catch {
+      /* nothing was remembered */
+    }
+    history.replaceState(history.state, "", location.pathname);
     scrollTo({ top: 0, behavior: "instant" });
     setRevealed(false);
     setDesk(true);
@@ -60,13 +67,15 @@ const Index = () => {
         <StreetMap run={revealed} />
         <header className="wrap hero">
           <nav aria-label="Main">
-            <a href="#home">{hero.firstName} {hero.lastName}</a>
+            <a href="#home">{hero.firstName} <span>{hero.lastName}</span></a>
             <a href="#timeline">Timeline</a>
             <a href="#projects">Projects</a>
             <a href="#contact">Contact</a>
+            <button type="button" className="log-out" onClick={logOut}>Log out</button>
           </nav>
           <div className="hello">
             <h1>Hi, I’m<br />{hero.firstName}.</h1>
+            <img src="/krish.webp" alt={`${hero.firstName} ${hero.lastName}`} width={560} height={560} />
             <p>Computer engineering at McMaster. I build simulators, models and small gadgets.</p>
             <div className="links">
               <a href={hero.resumeUrl} target="_blank" rel="noopener noreferrer">Resume</a>
@@ -87,7 +96,7 @@ const Index = () => {
             <a href={contact.github} target="_blank" rel="noopener noreferrer">GitHub</a>
             <a href={contact.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</a>
           </div>
-          <button type="button" className="to-desk" onClick={backToDesk}>Back to my desk</button>
+          <button type="button" className="to-desk" onClick={logOut}>Log out</button>
         </footer>
       </div>
       {desk && (

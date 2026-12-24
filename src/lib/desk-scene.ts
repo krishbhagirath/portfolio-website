@@ -10,10 +10,11 @@ const LOGIN = { username: "krish", password: "portfolio" };
 interface DeskOptions {
   root: HTMLElement;
   stage: HTMLElement;
-  tip: HTMLElement;
   onSeated: (seated: boolean) => void;
   onLogin: () => void;
 }
+
+const TAP_ICON = `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 14a8 8 0 0 1-8 8M18 11v-1a2 2 0 0 0-4 0M14 10V9a2 2 0 0 0-4 0v1M10 9.5V4a2 2 0 0 0-4 0v10M18 11a2 2 0 1 1 4 0v3a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg>`;
 
 type Vec = [number, number, number];
 type Axis = 0 | 1 | 2;
@@ -21,7 +22,6 @@ type Axis = 0 | 1 | 2;
 /** Something on the desk. It has one position for wide screens and one for tall phones. */
 interface Prop {
   group: T.Group;
-  label: string;
   wide: Vec;
   tall: Vec;
   onClick?: () => void;
@@ -301,6 +301,55 @@ function buildNucleo(group: T.Group) {
   return box(group, [0.022, 0.02, 0.03], new T.MeshBasicMaterial({ color: 0x6dff9a }), [0.13, 0.11, -0.29], 0.004); // LED
 }
 
+function buildBreadboard(group: T.Group) {
+  const pitch = 0.034, across = 1.06, deep = 0.72, top = 0.12;
+  const column = (c: number) => (c - 14.5) * pitch;
+  // Rows from the back: power rail, five holes, gap, five holes, power rail
+  const rows = [-0.31, -0.276, ...[0, 1, 2, 3, 4].map((i) => -0.2 + i * pitch), ...[0, 1, 2, 3, 4].map((i) => 0.064 + i * pitch), 0.276, 0.31];
+  const print = painted(1060, 720, (ctx) => {
+    ctx.fillStyle = "#f1f0ea";
+    ctx.fillRect(0, 0, 1060, 720);
+    ctx.fillStyle = "#cfcec7";
+    ctx.fillRect(0, 349, 1060, 22);
+    [[30, "#c2453f"], [104, "#3569b0"], [616, "#c2453f"], [690, "#3569b0"]].forEach(([y, color]) => {
+      ctx.fillStyle = color as string;
+      ctx.fillRect(24, y as number, 1012, 4);
+    });
+    ctx.fillStyle = "#3b3d3e";
+    for (const z of rows) for (let c = 0; c < 30; c++) ctx.fillRect(530 + column(c) * 1000 - 6, 360 + z * 1000 - 6, 12, 12);
+  });
+  box(group, [across, top, deep], matte(0xe9e8e1, 0.6), [0, top / 2, 0], 0.015);
+  put(group, new T.PlaneGeometry(across - 0.02, deep - 0.02), matte(0xffffff, 0.65, 0, { map: print }), 0, top + 0.002, 0).rotation.x = -Math.PI / 2;
+
+  // Jumper wires: [colour, from column, from row, to column, to row, height]
+  const wires: [number, number, number, number, number, number][] = [
+    [0xc93a34, 2, 0, 5, 3, 0.16],
+    [0x23272a, 4, 13, 8, 10, 0.15],
+    [0x2f7fd0, 7, 4, 19, 5, 0.3],
+    [0x3a9d5d, 10, 11, 23, 9, 0.26],
+    [0xe08a2c, 20, 3, 26, 8, 0.24],
+    [0xe9e9e6, 25, 1, 28, 4, 0.15],
+  ];
+  for (const [color, c1, r1, c2, r2, height] of wires) {
+    const a = new T.Vector3(column(c1), top, rows[r1]), b = new T.Vector3(column(c2), top, rows[r2]);
+    const up = (v: T.Vector3, y: number) => v.clone().setY(top + y);
+    const curve = new T.CatmullRomCurve3([a, up(a, height * 0.5), up(a.clone().lerp(b, 0.5), height), up(b, height * 0.5), b]);
+    put(group, new T.TubeGeometry(curve, 32, 0.011, 8), matte(color, 0.45));
+    for (const end of [a, b]) box(group, [0.03, 0.07, 0.03], matte(0x1b1d1f, 0.5), [end.x, top + 0.035, end.z], 0.005);
+  }
+
+  // A chip across the middle, a resistor and a small LED
+  box(group, [0.27, 0.05, 0.12], matte(0x17191b, 0.5), [column(14), top + 0.045, 0], 0.008);
+  const legs = matte(0xc3c7ca, 0.3, 0.9);
+  for (let i = 0; i < 8; i++) for (const z of [-0.064, 0.064]) box(group, [0.01, 0.05, 0.01], legs, [column(10.5 + i), top + 0.025, z], 0.002);
+  tube(group, 0.016, 0.016, 0.075, matte(0xcfae7c, 0.6), [column(3), top + 0.03, rows[8]], 16).rotation.z = Math.PI / 2;
+  tube(group, 0.003, 0.003, 0.15, legs, [column(3), top + 0.03, rows[8]], 8).rotation.z = Math.PI / 2;
+  const bulb = matte(0xe0443c, 0.3, 0, { emissive: 0xc0281f, emissiveIntensity: 0.9 });
+  tube(group, 0.026, 0.026, 0.05, bulb, [column(26), top + 0.055, rows[11]], 20);
+  put(group, new T.SphereGeometry(0.026, 20, 12), bulb, column(26), top + 0.08, rows[11]);
+  group.rotation.y = 0.12;
+}
+
 function buildPencils(group: T.Group) {
   put(group, spin([[0, 0.02], [0.23, 0.02], [0.25, 0.05], [0.27, 0.62], [0.245, 0.62], [0.225, 0.07], [0, 0.07]]), matte(0xd9d8d2, 0.7, 0, { side: T.DoubleSide }));
   const pencils: [number, number, number][] = [[0xa94b45, -0.1, 0.04], [0x3f6d8c, 0.1, 0.06], [0x4f7d62, 0.02, -0.1], [0x202325, -0.04, 0.1]];
@@ -419,7 +468,7 @@ function buildLoginPage(touch: boolean) {
 
 // ---------------------------------------------------------------- the scene
 
-export function createDesk({ root, stage, tip, onSeated, onLogin }: DeskOptions) {
+export function createDesk({ root, stage, onSeated, onLogin }: DeskOptions) {
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const touch = matchMedia("(pointer: coarse)").matches;
   const cleanup = new AbortController();
@@ -461,22 +510,47 @@ export function createDesk({ root, stage, tip, onSeated, onLogin }: DeskOptions)
   // things
   const login = buildLoginPage(touch);
   const props: Prop[] = [];
-  const place = (label: string, wide: Vec, tall: Vec, onClick?: () => void) => {
-    const prop: Prop = { group: new T.Group(), label, wide, tall, onClick };
+  const place = (wide: Vec, tall: Vec, onClick?: () => void) => {
+    const prop: Prop = { group: new T.Group(), wide, tall, onClick };
     scene.add(prop.group);
     props.push(prop);
     return prop;
   };
   buildRoom(scene);
   const keys = buildKeyboard(scene);
-  const note = buildMonitor(place("My computer", [0, 0, -0.55], [0, 0, -0.55], () => sit()).group, login.page);
-  const ballProp = place("Varsity soccer captain in high school", [3.05, 0.5, 0.95], [1.55, 0.31, 0.75], () => ball.kick());
+  const note = buildMonitor(place([0, 0, -0.55], [0, 0, -0.55], () => sit()).group, login.page);
+  const ballProp = place([3.05, 0.5, 0.95], [1.55, 0.31, 0.75], () => ball.kick());
   const ball = buildBall(ballProp.group);
-  const lamp = buildLamp(place("Turn the lamp on or off", [-3.35, 0, -0.75], [-2.05, 0, -1.65], () => lamp.toggle()).group, touch ? 512 : 1024);
-  const led = buildNucleo(place("STM32, the board inside FridgeMind", [2.35, 0, 2.05], [0.75, 0, 2.4]).group);
-  buildPencils(place("Pencils", [-2.45, 0, 0.55], [-1.5, 0, 1.35]).group);
-  buildHeadphones(place("Music while I work", [2.55, 0, -0.75], [1.95, 0, -1.05]).group);
-  const cube = buildCube(place(touch ? "Tap to turn a side" : "Click to turn a side", [-3.05, 0, 1.75], [-0.62, 0, 2.3], () => cube.turn()).group);
+  const lampProp = place([-3.35, 0, -0.75], [-2.05, 0, -1.65], () => lamp.toggle());
+  const lamp = buildLamp(lampProp.group, touch ? 512 : 1024);
+  const led = buildNucleo(place([2.35, 0, 2.05], [1.05, 0, 2.35]).group);
+  buildPencils(place([-2.45, 0, 0.55], [-1.5, 0, 1.35]).group);
+  buildHeadphones(place([2.55, 0, -0.75], [1.95, 0, -1.05]).group);
+  const cubeProp = place([-3.15, 0, 1.7], [-1.12, 0, 2.2], () => cube.turn());
+  const cube = buildCube(cubeProp.group);
+  buildBreadboard(place([-2.05, 0, 1.95], [-0.05, 0, 2.4]).group);
+
+  // ---- small tap icons over the things that do something; each goes away once it has been used
+  const layer = document.createElement("div");
+  layer.className = "desk-hints";
+  stage.append(layer);
+  const hint = (prop: Prop, x: number, y: number, z: number) => {
+    const icon = document.createElement("span");
+    icon.innerHTML = TAP_ICON;
+    layer.append(icon);
+    return { prop, icon, offset: new T.Vector3(x, y, z) };
+  };
+  const hints = [hint(ballProp, 0, 0.72, 0), hint(cubeProp, 0, 0.85, 0), hint(lampProp, 0.55, 3, 0.25)];
+  const spot = new T.Vector3();
+  const placeHints = () => {
+    layer.style.opacity = String(clamp(1 - at * 4, 0, 1));
+    layer.classList.toggle("is-off", goal !== 0);
+    for (const { prop, icon, offset } of hints) {
+      spot.copy(offset).multiply(prop.group.scale).add(prop.group.position).project(camera);
+      icon.style.left = `${(spot.x + 1) * 50}%`;
+      icon.style.top = `${(1 - spot.y) * 50}%`;
+    }
+  };
 
   // ---- camera: 0 = at the desk, 1 = sitting at the screen, 2 = inside the screen
   const shots = [0, 1, 2].map(() => ({ from: new T.Vector3(), to: new T.Vector3() }));
@@ -498,6 +572,7 @@ export function createDesk({ root, stage, tip, onSeated, onLogin }: DeskOptions)
     renderer.setSize(w, h);
     pageRenderer.setSize(w, h);
     login.page.classList.toggle("is-small", tall || h < 560);
+    hints[2].icon.hidden = tall; // the lamp head is behind the monitor on phones
     for (const prop of props) prop.group.position.set(...(tall ? prop.tall : prop.wide));
     ballProp.group.scale.setScalar(tall ? 0.62 : 1);
 
@@ -531,7 +606,6 @@ export function createDesk({ root, stage, tip, onSeated, onLogin }: DeskOptions)
     if (goal !== 0) return;
     moveTo(1, 1500);
     login.form.inert = false;
-    hideTip();
     onSeated(true);
     // Phones would pop their keyboard over the note, so let people tap the field themselves.
     if (!touch) setTimeout(() => goal === 1 && login.username.focus({ preventScroll: true }), still ? 50 : 1500);
@@ -584,15 +658,11 @@ export function createDesk({ root, stage, tip, onSeated, onLogin }: DeskOptions)
   // ---- pointing at things
   const ray = new T.Raycaster(), pointer = new T.Vector2();
   const lean = { x: 0, y: 0, toX: 0, toY: 0 };
-  let tipTimer = 0;
-  const hideTip = () => { tip.style.opacity = "0"; };
-  const showTip = (text: string, x: number, y: number) => {
-    tip.textContent = text;
-    tip.style.opacity = "1";
-    tip.style.transform = `translate(${clamp(x + 16, 8, stage.clientWidth - tip.offsetWidth - 8)}px, ${Math.max(8, y - 46)}px)`;
-  };
   const pick = (e: MouseEvent) => {
-    if ((e.target as Element).closest(".desk-bar, .desk-sit")) return null;
+    const target = e.target as Element;
+    if (target.closest(".desk-bar, .desk-sit")) return null;
+    const tapped = hints.find((h) => h.icon.contains(target));
+    if (tapped) return { prop: tapped.prop, isNote: false };
     const area = stage.getBoundingClientRect();
     pointer.set(((e.clientX - area.left) / area.width) * 2 - 1, 1 - ((e.clientY - area.top) / area.height) * 2);
     ray.setFromCamera(pointer, camera);
@@ -607,9 +677,6 @@ export function createDesk({ root, stage, tip, onSeated, onLogin }: DeskOptions)
     lean.toX = e.clientX / innerWidth - 0.5;
     lean.toY = e.clientY / innerHeight - 0.5;
     const found = goal < 2 ? pick(e) : null;
-    const label = found?.isNote ? (goal === 1 ? "Click to fill it in" : "The login") : found && goal === 0 ? found.prop.label : "";
-    if (label) showTip(label, e.clientX, e.clientY);
-    else hideTip();
     root.style.cursor = found && (found.isNote || (goal === 0 && found.prop.onClick)) ? "pointer" : "";
   }, listen);
   root.addEventListener("click", (e) => {
@@ -618,11 +685,7 @@ export function createDesk({ root, stage, tip, onSeated, onLogin }: DeskOptions)
     if (goal === 1 && found.isNote) return fillIn();
     if (goal !== 0) return;
     found.prop.onClick?.();
-    if (touch && goal === 0) {
-      showTip(found.prop.label, e.clientX, e.clientY);
-      clearTimeout(tipTimer);
-      tipTimer = window.setTimeout(hideTip, 1800);
-    }
+    hints.find((h) => h.prop === found.prop)?.icon.classList.add("is-used");
   }, listen);
   addEventListener("keydown", (e) => { if (e.key === "Escape") stand(); }, listen);
 
@@ -650,6 +713,8 @@ export function createDesk({ root, stage, tip, onSeated, onLogin }: DeskOptions)
     }
     camera.position.copy(eye);
     camera.lookAt(look);
+    camera.updateMatrixWorld();
+    placeHints();
 
     lamp.update(dt, still ? 9 : (now - born) / 1000);
     ball.update(dt);
@@ -670,7 +735,6 @@ export function createDesk({ root, stage, tip, onSeated, onLogin }: DeskOptions)
     dispose: () => {
       cleanup.abort();
       resize.disconnect();
-      clearTimeout(tipTimer);
       renderer.setAnimationLoop(null);
       scene.traverse((object) => {
         const mesh = object as T.Mesh;

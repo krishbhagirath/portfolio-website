@@ -12,7 +12,6 @@ interface DeskProps {
 const Desk = ({ onReveal, onEnter }: DeskProps) => {
   const rootRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
-  const tipRef = useRef<HTMLDivElement>(null);
   const scene = useRef<ReturnType<typeof createDesk>>();
   const [seated, setSeated] = useState(false);
   const [leaving, setLeaving] = useState(false);
@@ -23,7 +22,6 @@ const Desk = ({ onReveal, onEnter }: DeskProps) => {
       scene.current = createDesk({
         root: rootRef.current!,
         stage: stageRef.current!,
-        tip: tipRef.current!,
         onSeated: setSeated,
         onLogin: () => {
           setLeaving(true);
@@ -49,9 +47,8 @@ const Desk = ({ onReveal, onEnter }: DeskProps) => {
         <button type="button" onClick={onEnter}>Skip to website</button>
       </div>
       <button type="button" className="desk-sit" data-seated={seated} onClick={() => scene.current?.toggleSeat()}>
-        {seated ? "Step back" : "Sit down"}
+        {seated ? "Exit" : "Sit down"}
       </button>
-      <div className="desk-tip" ref={tipRef} role="status" />
     </div>
   );
 };

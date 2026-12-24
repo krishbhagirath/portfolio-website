@@ -12,8 +12,15 @@
 .desk-bar button:hover { color: #fff; }
 .desk-sit { position: absolute; z-index: 3; left: 50%; bottom: calc(26px + env(safe-area-inset-bottom)); transform: translateX(-50%); padding: 12px 22px; border-radius: 10px; background: #f3f2ee; color: #0b0c0c; font-weight: 600; transition: background .2s; }
 .desk-sit:hover { background: #fff; }
-.desk-sit[data-seated=true] { background: #3a4042; color: #fff; }
-.desk-tip { position: absolute; z-index: 3; left: 0; top: 0; max-width: calc(100vw - 16px); padding: 6px 11px; border-radius: 8px; background: #f3f2ee; color: #0b0c0c; font-size: 15px; white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity .15s; }
+.desk-sit[data-seated=true] { background: #4b5559; color: #fff; }
+.desk-sit[data-seated=true]:hover { background: #5b666a; }
+.desk-hints { z-index: 2; pointer-events: none; }
+.desk-hints span { pointer-events: auto; cursor: pointer; position: absolute; display: grid; place-items: center; width: 34px; height: 34px; margin: -17px 0 0 -17px; border-radius: 50%; background: rgba(243, 242, 238, .92); color: #0b0c0c; transition: opacity .3s; animation: desk-bob 2.2s ease-in-out infinite; }
+.desk-hints span[hidden] { display: none; }
+.desk-hints span.is-used, .desk-hints.is-off span { pointer-events: none; }
+.desk-hints span.is-used { opacity: 0; }
+@keyframes desk-bob { 50% { transform: translateY(-5px); } }
+@media (prefers-reduced-motion: reduce) { .desk-hints span { animation: none; } }
 
 /* The page on the monitor. It is laid out at 1200 x 750 and scaled down by the 3D scene. */
 .desk-screen { position: relative; width: 1200px; height: 750px; display: grid; place-items: center; overflow: hidden; background: #070808; backface-visibility: hidden; }
@@ -39,4 +46,5 @@
 .desk-screen.is-small form p { min-height: 56px; margin-top: 10px; font-size: 44px; line-height: 1.2; }
 /* Phone held sideways: keep the button off the monitor */
 @media (max-height: 560px) { .desk-sit[data-seated=true] { left: max(28px, env(safe-area-inset-left)); bottom: calc(18px + env(safe-area-inset-bottom)); transform: none; } }
+@media (max-width: 760px) { .desk-hints span { width: 26px; height: 26px; margin: -9px 0 0 -13px; } .desk-hints svg { width: 14px; height: 14px; } }
 @media (max-width: 760px) { .desk-bar { padding-left: 20px; padding-right: 20px; } }

@@ -13,7 +13,6 @@ const Desk = ({ onReveal, onEnter }: DeskProps) => {
   const rootRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const scene = useRef<ReturnType<typeof createDesk>>();
-  const [seated, setSeated] = useState(false);
   const [leaving, setLeaving] = useState(false);
 
   useEffect(() => {
@@ -22,8 +21,7 @@ const Desk = ({ onReveal, onEnter }: DeskProps) => {
       scene.current = createDesk({
         root: rootRef.current!,
         stage: stageRef.current!,
-        onSeated: setSeated,
-        onLogin: () => {
+        onArrive: () => {
           setLeaving(true);
           onReveal();
           timer = window.setTimeout(onEnter, 700);
@@ -44,11 +42,8 @@ const Desk = ({ onReveal, onEnter }: DeskProps) => {
       <div className="desk-stage" ref={stageRef} />
       <div className="desk-bar">
         <b>Krish Bhagirath</b>
-        <button type="button" onClick={onEnter}>Skip to website</button>
       </div>
-      <button type="button" className="desk-sit" data-seated={seated} onClick={() => scene.current?.toggleSeat()}>
-        {seated ? "Exit" : "Sit down"}
-      </button>
+      <button type="button" className="desk-go" onClick={() => scene.current?.enter()}>View my work</button>
     </div>
   );
 };

@@ -1,20 +1,16 @@
 import * as T from "three";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
-import { CSS3DObject, CSS3DRenderer } from "three/addons/renderers/CSS3DRenderer.js";
 import { drawRoads, makeRoads, seeded } from "./street-map";
-
-/** What the sticky note says. This is a bit of fun, not security: anyone can press "Skip to website". */
-const LOGIN = { username: "krish", password: "portfolio" };
 
 interface DeskOptions {
   root: HTMLElement;
   stage: HTMLElement;
-  onSeated: (seated: boolean) => void;
-  onLogin: () => void;
+  /** The camera has reached the screen: time to fade to the website. */
+  onArrive: () => void;
 }
 
-const TAP_ICON = `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 14a8 8 0 0 1-8 8M18 11v-1a2 2 0 0 0-4 0M14 10V9a2 2 0 0 0-4 0v1M10 9.5V4a2 2 0 0 0-4 0v10M18 11a2 2 0 1 1 4 0v3a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg>`;
+const TAP_ICON = `<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 14a8 8 0 0 1-8 8M18 11v-1a2 2 0 0 0-4 0M14 10V9a2 2 0 0 0-4 0v1M10 9.5V4a2 2 0 0 0-4 0v10M18 11a2 2 0 1 1 4 0v3a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg>`;
 
 type Vec = [number, number, number];
 type Axis = 0 | 1 | 2;
@@ -27,7 +23,7 @@ interface Prop {
   onClick?: () => void;
 }
 
-const SCREEN = { width: 3.2, height: 2, y: 1.72, z: -0.526, px: [1200, 750] };
+const SCREEN = { width: 3.2, height: 2, y: 1.72, z: -0.526 };
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
 const easeInOut = (k: number) => (k < 0.5 ? 4 * k * k * k : 1 - (-2 * k + 2) ** 3 / 2);
 
@@ -89,7 +85,7 @@ function buildRoom(scene: T.Scene) {
   box(scene, [4.7, 0.03, 1.75], matte(0x24282a, 0.95), [0, 0.012, 1.55], 0.015); // desk mat
 }
 
-function buildMonitor(group: T.Group, screen: HTMLElement) {
+function buildMonitor(group: T.Group) {
   const { width: w, height: h, y } = SCREEN;
   const black = matte(0x1b1d1f, 0.42, 0.3), metal = matte(0x8d9295, 0.35, 0.8);
   box(group, [w + 0.16, h + 0.16, 0.1], black, [0, y, -0.03], 0.05);
@@ -97,41 +93,26 @@ function buildMonitor(group: T.Group, screen: HTMLElement) {
   box(group, [0.36, 1.3, 0.1], metal, [0, 0.72, -0.22], 0.04);
   box(group, [1.25, 0.05, 0.8], metal, [0, 0.03, -0.12], 0.024);
 
-  // The login page is real HTML behind the 3D picture. This plane cuts a see-through hole for it.
-  const hole = put(group, new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ color: 0, opacity: 0, blending: T.NoBlending }), 0, y, 0.024);
-  hole.castShadow = hole.receiveShadow = false;
-  const page = new CSS3DObject(screen);
-  page.scale.setScalar(w / SCREEN.px[0]);
-  page.position.set(0, y, 0.02);
-  group.add(page);
-
-  // Sticky note on the corner, curling a little at the bottom
-  const paper = new T.PlaneGeometry(0.62, 0.62, 1, 12);
-  const p = paper.attributes.position;
-  for (let i = 0; i < p.count; i++) p.setZ(i, (0.31 - p.getY(i)) ** 2 * 0.28);
-  paper.computeVertexNormals();
-  const material = matte(0xffffff, 0.9, 0, { side: T.DoubleSide });
-  const note = put(group, paper, material, w / 2 + 0.02, y - h / 2 + 0.23, 0.035);
-  note.rotation.z = -0.06;
-  const write = () => {
-    material.map = painted(512, 512, (ctx) => {
-      ctx.fillStyle = "#bcdcec";
-      ctx.fillRect(0, 0, 512, 512);
-      ctx.fillStyle = "#a9cfe2";
-      ctx.fillRect(0, 0, 512, 70);
-      ctx.fillStyle = "#1c2b36";
-      ctx.font = "500 44px 'Shantell Sans', cursive";
-      ctx.fillText("username", 46, 142);
-      ctx.fillText("password", 46, 316);
-      ctx.font = "600 74px 'Shantell Sans', cursive";
-      ctx.fillText(LOGIN.username, 46, 218);
-      ctx.fillText(LOGIN.password, 46, 394);
+  // The website's own look on the screen: the street map and a greeting
+  const roads = makeRoads(1200, 750, seeded(11));
+  const material = new T.MeshBasicMaterial({ toneMapped: false });
+  const draw = () => {
+    material.map?.dispose();
+    material.map = painted(2400, 1500, (ctx) => {
+      ctx.fillStyle = "#070808";
+      ctx.fillRect(0, 0, 2400, 1500);
+      ctx.scale(2, 2);
+      drawRoads(ctx, roads);
+      ctx.fillStyle = "#f3f2ee";
+      ctx.textAlign = "center";
+      ctx.font = "700 120px Gabarito, sans-serif";
+      ctx.fillText("Hi, I’m Krish.", 600, 415);
     });
     material.needsUpdate = true;
   };
-  write();
-  Promise.all(["500 44px 'Shantell Sans'", "600 74px 'Shantell Sans'"].map((f) => document.fonts.load(f))).then(write, () => {});
-  return note;
+  draw();
+  document.fonts.load("700 120px Gabarito").then(draw, () => {});
+  put(group, new T.PlaneGeometry(w, h), material, 0, y, 0.024).castShadow = false;
 }
 
 function buildKeyboard(scene: T.Scene) {
@@ -141,19 +122,17 @@ function buildKeyboard(scene: T.Scene) {
   scene.add(board);
   box(board, [2.3, 0.08, 0.82], matte(0xc9ccce, 0.45, 0.3), [0, 0.02, 0], 0.035);
   const cap = new RoundedBoxGeometry(0.132, 0.06, 0.132, 3, 0.02), light = matte(0xf1f1ee, 0.7), dark = matte(0x4b5256, 0.7);
-  const keys: { mesh: T.Mesh; press: number }[] = [];
   for (let r = 0; r < 5; r++) {
     for (let c = 0; c < 14; c++) {
       if (r === 4 && c > 3 && c < 9) continue; // space bar goes here
       const edge = c === 0 || c === 13 || (r === 4 && c < 4);
-      keys.push({ mesh: put(board, cap, edge ? dark : light, -1.02 + c * 0.157, 0.085, -0.31 + r * 0.155), press: 0 });
+      put(board, cap, edge ? dark : light, -1.02 + c * 0.157, 0.085, -0.31 + r * 0.155);
     }
   }
-  keys.push({ mesh: box(board, [0.76, 0.06, 0.132], light, [0, 0.085, 0.31], 0.02), press: 0 });
+  box(board, [0.76, 0.06, 0.132], light, [0, 0.085, 0.31], 0.02);
 
   const mouse = put(scene, new T.SphereGeometry(0.2, 40, 24), matte(0xe9e9e6, 0.4), 1.45, 0.05, 1.55);
   mouse.scale.set(0.8, 0.55, 1.25);
-  return keys;
 }
 
 /** The black and white pattern of a real ball: 12 pentagons and 20 hexagons. */
@@ -442,46 +421,21 @@ function buildCube(group: T.Group) {
   };
 }
 
-function buildLoginPage(touch: boolean) {
-  const page = document.createElement("div");
-  page.className = "desk-screen";
-  page.innerHTML = `
-    <canvas width="${SCREEN.px[0]}" height="${SCREEN.px[1]}"></canvas>
-    <form autocomplete="off" novalidate>
-      <h1>Welcome</h1>
-      <label>Username<input name="username" type="text" autocapitalize="none" autocorrect="off" autocomplete="off" spellcheck="false" enterkeyhint="next"></label>
-      <label>Password<input name="password" type="text" autocapitalize="none" autocorrect="off" autocomplete="off" spellcheck="false" enterkeyhint="go"></label>
-      <button type="submit">Log in</button>
-      <p role="alert">${touch ? "Tap the note to fill this in." : ""}</p>
-    </form>`;
-  drawRoads(page.querySelector("canvas")!.getContext("2d")!, makeRoads(SCREEN.px[0], SCREEN.px[1], seeded(11)));
-  const find = <E extends Element>(selector: string) => page.querySelector<E>(selector)!;
-  return {
-    page,
-    form: find<HTMLFormElement>("form"),
-    username: find<HTMLInputElement>("[name=username]"),
-    password: find<HTMLInputElement>("[name=password]"),
-    button: find<HTMLButtonElement>("form button"),
-    message: find<HTMLParagraphElement>("form p"),
-  };
-}
-
 // ---------------------------------------------------------------- the scene
 
-export function createDesk({ root, stage, onSeated, onLogin }: DeskOptions) {
+export function createDesk({ root, stage, onArrive }: DeskOptions) {
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const touch = matchMedia("(pointer: coarse)").matches;
   const cleanup = new AbortController();
   const listen = { signal: cleanup.signal };
 
-  const renderer = new T.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
+  const renderer = new T.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
   renderer.setPixelRatio(Math.min(devicePixelRatio, touch ? 1.75 : 2));
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = T.PCFSoftShadowMap;
   renderer.toneMapping = T.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.05;
-  const pageRenderer = new CSS3DRenderer();
-  stage.append(pageRenderer.domElement, renderer.domElement);
+  stage.append(renderer.domElement);
 
   const scene = new T.Scene();
   scene.background = new T.Color(0x0c0d0e);
@@ -508,7 +462,6 @@ export function createDesk({ root, stage, onSeated, onLogin }: DeskOptions) {
   scene.add(key, fromScreen, behindScreen);
 
   // things
-  const login = buildLoginPage(touch);
   const props: Prop[] = [];
   const place = (wide: Vec, tall: Vec, onClick?: () => void) => {
     const prop: Prop = { group: new T.Group(), wide, tall, onClick };
@@ -517,8 +470,8 @@ export function createDesk({ root, stage, onSeated, onLogin }: DeskOptions) {
     return prop;
   };
   buildRoom(scene);
-  const keys = buildKeyboard(scene);
-  const note = buildMonitor(place([0, 0, -0.55], [0, 0, -0.55], () => sit()).group, login.page);
+  buildKeyboard(scene);
+  buildMonitor(place([0, 0, -0.55], [0, 0, -0.55], () => enter()).group);
   const ballProp = place([3.05, 0.5, 0.95], [1.55, 0.31, 0.75], () => ball.kick());
   const ball = buildBall(ballProp.group);
   const lampProp = place([-3.35, 0, -0.75], [-2.05, 0, -1.65], () => lamp.toggle());
@@ -530,7 +483,7 @@ export function createDesk({ root, stage, onSeated, onLogin }: DeskOptions) {
   const cube = buildCube(cubeProp.group);
   buildBreadboard(place([-2.05, 0, 1.95], [-0.05, 0, 2.4]).group);
 
-  // ---- small tap icons over the things that do something; each goes away once it has been used
+  // ---- a small hand over the things that do something, shown while the mouse is on them
   const layer = document.createElement("div");
   layer.className = "desk-hints";
   stage.append(layer);
@@ -543,8 +496,6 @@ export function createDesk({ root, stage, onSeated, onLogin }: DeskOptions) {
   const hints = [hint(ballProp, 0, 0.72, 0), hint(cubeProp, 0, 0.85, 0), hint(lampProp, 0.55, 3, 0.25)];
   const spot = new T.Vector3();
   const placeHints = () => {
-    layer.style.opacity = String(clamp(1 - at * 4, 0, 1));
-    layer.classList.toggle("is-off", goal !== 0);
     for (const { prop, icon, offset } of hints) {
       spot.copy(offset).multiply(prop.group.scale).add(prop.group.position).project(camera);
       icon.style.left = `${(spot.x + 1) * 50}%`;
@@ -552,15 +503,10 @@ export function createDesk({ root, stage, onSeated, onLogin }: DeskOptions) {
     }
   };
 
-  // ---- camera: 0 = at the desk, 1 = sitting at the screen, 2 = inside the screen
-  const shots = [0, 1, 2].map(() => ({ from: new T.Vector3(), to: new T.Vector3() }));
-  let at = 0, start = 0, goal = 0, moved = 0, duration = 1;
-  const moveTo = (next: number, ms: number) => {
-    start = at;
-    goal = next;
-    moved = performance.now();
-    duration = still ? 1 : ms;
-  };
+  // ---- camera: 0 = at the desk, 1 = inside the screen
+  const shots = [0, 1].map(() => ({ from: new T.Vector3(), to: new T.Vector3() }));
+  let at = 0, left = 0; // left = when the visitor clicked to go in
+  const duration = still ? 1 : 1500;
 
   const fit = () => {
     const w = stage.clientWidth, h = stage.clientHeight;
@@ -570,99 +516,38 @@ export function createDesk({ root, stage, onSeated, onLogin }: DeskOptions) {
     camera.fov = tall ? 46 : 32;
     camera.updateProjectionMatrix();
     renderer.setSize(w, h);
-    pageRenderer.setSize(w, h);
-    login.page.classList.toggle("is-small", tall || h < 560);
     hints[2].icon.hidden = tall; // the lamp head is behind the monitor on phones
     for (const prop of props) prop.group.position.set(...(tall ? prop.tall : prop.wide));
     ballProp.group.scale.setScalar(tall ? 0.62 : 1);
 
     const slope = 2 * Math.tan((camera.fov * Math.PI) / 360);
     const distance = (width: number, height: number) => Math.max(width / (slope * aspect), height / slope);
-    const [desk, seat, inside] = shots;
+    const [desk, inside] = shots;
 
     const far = distance(tall ? 4.7 : 8, 3.95) + 0.6;
     desk.to.set(0, tall ? 1.05 : 1.27, 0);
     desk.from.set(0, desk.to.y + far * 0.24, far);
-
-    // On phones the screen sits higher up, and moves into the visible part when the keyboard opens.
-    const near = distance(tall ? 3.95 : 4.4, 2.55);
-    const view = window.visualViewport;
-    const keyboard = view && view.scale < 1.05 && view.height < innerHeight * 0.8;
-    const middle = keyboard ? (view.offsetTop + view.height * 0.52) / h : tall ? 0.4 : 0.5;
-    seat.to.set(tall ? 0.14 : 0.12, SCREEN.y + (middle - 0.5) * slope * near, SCREEN.z);
-    seat.from.copy(seat.to).setZ(SCREEN.z + near);
 
     inside.to.set(0, SCREEN.y, SCREEN.z);
     inside.from.copy(inside.to).setZ(SCREEN.z + Math.min(SCREEN.width / (slope * aspect), SCREEN.height / slope) * 0.55);
   };
   const resize = new ResizeObserver(fit);
   resize.observe(stage);
-  window.visualViewport?.addEventListener("resize", fit, listen);
   fit();
 
-  // ---- sitting down and logging in
-  login.form.inert = true;
-  const sit = () => {
-    if (goal !== 0) return;
-    moveTo(1, 1500);
-    login.form.inert = false;
-    onSeated(true);
-    // Phones would pop their keyboard over the note, so let people tap the field themselves.
-    if (!touch) setTimeout(() => goal === 1 && login.username.focus({ preventScroll: true }), still ? 50 : 1500);
-  };
-  const stand = () => {
-    if (goal !== 1) return;
-    (document.activeElement as HTMLElement | null)?.blur();
-    moveTo(0, 1200);
-    login.form.inert = true;
-    onSeated(false);
-  };
-  const pressKey = () => {
-    keys[Math.floor(Math.random() * keys.length)].press = 1;
-  };
-  const same = (input: HTMLInputElement, answer: string) => input.value.trim().toLowerCase() === answer;
-
-  login.form.addEventListener("input", () => {
-    pressKey();
-    login.message.textContent = "";
-  }, listen);
-  login.username.addEventListener("keydown", (e) => {
-    if (e.key !== "Enter" || login.password.value) return;
-    e.preventDefault();
-    login.password.focus({ preventScroll: true });
-  }, listen);
-  login.form.addEventListener("submit", (e) => {
-    e.preventDefault();
-    if (goal !== 1) return;
-    if (same(login.username, LOGIN.username) && same(login.password, LOGIN.password)) {
-      (document.activeElement as HTMLElement | null)?.blur();
-      login.page.classList.add("is-in");
-      moveTo(2, 1300);
-      setTimeout(() => !cleanup.signal.aborted && onLogin(), still ? 0 : 900);
-      return;
-    }
-    login.message.textContent = "Not quite. Check the sticky note.";
-    login.form.classList.remove("is-wrong");
-    void login.form.offsetWidth; // restart the shake
-    login.form.classList.add("is-wrong");
-    if (!touch) (same(login.username, LOGIN.username) ? login.password : login.username).focus({ preventScroll: true });
-  }, listen);
-  const fillIn = () => {
-    login.username.value = LOGIN.username;
-    login.password.value = LOGIN.password;
-    login.message.textContent = "";
-    pressKey();
-    if (!touch) login.button.focus({ preventScroll: true });
+  let timer = 0;
+  const enter = () => {
+    if (left) return;
+    left = performance.now();
+    layer.remove();
+    timer = window.setTimeout(onArrive, still ? 0 : 950);
   };
 
   // ---- pointing at things
   const ray = new T.Raycaster(), pointer = new T.Vector2();
   const lean = { x: 0, y: 0, toX: 0, toY: 0 };
   const pick = (e: MouseEvent) => {
-    const target = e.target as Element;
-    if (target.closest(".desk-bar, .desk-sit")) return null;
-    const tapped = hints.find((h) => h.icon.contains(target));
-    if (tapped) return { prop: tapped.prop, isNote: false };
+    if ((e.target as Element).closest("button")) return null;
     const area = stage.getBoundingClientRect();
     pointer.set(((e.clientX - area.left) / area.width) * 2 - 1, 1 - ((e.clientY - area.top) / area.height) * 2);
     ray.setFromCamera(pointer, camera);
@@ -670,46 +555,37 @@ export function createDesk({ root, stage, onSeated, onLogin }: DeskOptions) {
     if (!hit) return null;
     let top: T.Object3D = hit;
     while (top.parent !== scene) top = top.parent!;
-    return { prop: props.find((p) => p.group === top)!, isNote: hit === note };
+    return props.find((p) => p.group === top);
   };
   root.addEventListener("pointermove", (e) => {
     if (e.pointerType === "touch") return;
     lean.toX = e.clientX / innerWidth - 0.5;
     lean.toY = e.clientY / innerHeight - 0.5;
-    const found = goal < 2 ? pick(e) : null;
-    root.style.cursor = found && (found.isNote || (goal === 0 && found.prop.onClick)) ? "pointer" : "";
+    const found = left ? null : pick(e);
+    for (const h of hints) h.icon.classList.toggle("is-on", h.prop === found);
+    root.style.cursor = found?.onClick ? "pointer" : "";
   }, listen);
   root.addEventListener("click", (e) => {
-    const found = pick(e);
-    if (!found) return;
-    if (goal === 1 && found.isNote) return fillIn();
-    if (goal !== 0) return;
-    found.prop.onClick?.();
-    hints.find((h) => h.prop === found.prop)?.icon.classList.add("is-used");
+    const found = left ? null : pick(e);
+    found?.onClick?.();
   }, listen);
-  addEventListener("keydown", (e) => { if (e.key === "Escape") stand(); }, listen);
 
   // ---- every frame
   const eye = new T.Vector3(), look = new T.Vector3();
-  const seat = { from: shots[1].from.clone(), to: shots[1].to.clone() }; // eases towards the real seat when the keyboard opens
   let last = 0, born = 0;
   const frame = (now: number) => {
     born ||= now;
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
-    at = start + (goal - start) * easeInOut(clamp((now - moved) / duration, 0, 1));
-    const glide = at < 0.01 || still ? 1 : Math.min(1, dt * 8);
-    seat.from.lerp(shots[1].from, glide);
-    seat.to.lerp(shots[1].to, glide);
-    const [a, b, f] = at <= 1 ? [shots[0], seat, at] : [seat, shots[2], at - 1];
-    eye.lerpVectors(a.from, b.from, f);
-    look.lerpVectors(a.to, b.to, f);
+    at = left ? easeInOut(clamp((now - left) / duration, 0, 1)) : 0;
+    eye.lerpVectors(shots[0].from, shots[1].from, at);
+    look.lerpVectors(shots[0].to, shots[1].to, at);
     if (!still && !touch) {
       lean.x += (lean.toX - lean.x) * 0.05;
       lean.y += (lean.toY - lean.y) * 0.05;
-      const amount = 1 - clamp(at, 0, 1);
-      eye.x += lean.x * (1.5 * amount + 0.06);
-      eye.y -= lean.y * (0.7 * amount + 0.03);
+      const amount = 1 - at;
+      eye.x += lean.x * 1.5 * amount;
+      eye.y -= lean.y * 0.7 * amount;
     }
     camera.position.copy(eye);
     camera.lookAt(look);
@@ -720,21 +596,16 @@ export function createDesk({ root, stage, onSeated, onLogin }: DeskOptions) {
     ball.update(dt);
     cube.update(dt);
     led.visible = still || now % 1400 < 900;
-    for (const k of keys) {
-      if (k.press <= 0) continue;
-      k.press = Math.max(0, k.press - dt * 7);
-      k.mesh.position.y = 0.085 - Math.sin(k.press * Math.PI) * 0.03;
-    }
     renderer.render(scene, camera);
-    pageRenderer.render(scene, camera);
   };
   renderer.setAnimationLoop(frame);
 
   return {
-    toggleSeat: () => (goal === 0 ? sit() : stand()),
+    enter,
     dispose: () => {
       cleanup.abort();
       resize.disconnect();
+      clearTimeout(timer);
       renderer.setAnimationLoop(null);
       scene.traverse((object) => {
         const mesh = object as T.Mesh;

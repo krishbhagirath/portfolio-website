@@ -35,8 +35,8 @@ const Index = () => {
     setDesk(false);
   }, []);
 
-  // Logging out goes back to the desk, and a refresh stays there until the next login.
-  const logOut = () => {
+  // A refresh stays at the desk until the visitor goes in again.
+  const backToDesk = () => {
     try {
       sessionStorage.removeItem(ENTERED);
     } catch {
@@ -71,7 +71,7 @@ const Index = () => {
             <a href="#timeline">Timeline</a>
             <a href="#projects">Projects</a>
             <a href="#contact">Contact</a>
-            <button type="button" className="log-out" onClick={logOut}>Log out</button>
+            <button type="button" className="open-desk" onClick={backToDesk}>My desk</button>
           </nav>
           <div className="hello">
             <h1>Hi, I’m<br />{hero.firstName}.</h1>
@@ -96,7 +96,7 @@ const Index = () => {
             <a href={contact.github} target="_blank" rel="noopener noreferrer">GitHub</a>
             <a href={contact.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</a>
           </div>
-          <button type="button" className="to-desk" onClick={logOut}>Log out</button>
+          <button type="button" className="to-desk" onClick={backToDesk}>Back to my desk</button>
         </footer>
       </div>
       {desk && (

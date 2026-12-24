@@ -96,7 +96,6 @@ html:has(.popup[open]) { overflow: hidden; scrollbar-gutter: stable; }
 .site footer .links { justify-content: center; font-size: 18px; }
 .site .to-desk { margin-top: 40px; padding: 10px; font-size: 15px; color: var(--faint); text-decoration: underline; text-underline-offset: 4px; }
 .site .to-desk:hover { color: #fff; }
-.site footer .privacy { margin: 28px auto 0; max-width: 52ch; font-size: 14px; color: var(--faint); }
 
 @media (max-width: 760px) {
   .site .wrap { padding-left: 20px; padding-right: 20px; }

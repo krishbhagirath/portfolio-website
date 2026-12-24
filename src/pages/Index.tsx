@@ -100,7 +100,6 @@ const Index = () => {
             <a href={contact.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</a>
           </div>
           <button type="button" className="to-desk" onClick={backToDesk}>Back to my desk</button>
-          <p className="privacy">I get an email when a visit comes from a company’s network. It never says who you are, and I don’t save IP addresses.</p>
         </footer>
       </div>
       {desk && (

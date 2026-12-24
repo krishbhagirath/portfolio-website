@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { CARDS_SHOWN, projectCards } from "@/content/cards";
+import { ProjectPopup } from "./ProjectPopup";
 
 export const ProjectCards = () => {
   const [all, setAll] = useState(false);
+  const [open, setOpen] = useState<(typeof projectCards)[number] | null>(null);
   const gridRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -39,27 +41,25 @@ export const ProjectCards = () => {
     <section className="wrap" id="projects">
       <h2>Things I’ve built</h2>
       <div className="cards" ref={gridRef}>
-        {shown.map((card) => {
-          const body = (
-            <>
-              <div className="card-pic">
-                <img className="card-glow" src={card.cover} alt="" loading="lazy" />
-                <img className="card-img" src={card.cover} alt="" loading="lazy" data-id={card.id} />
-              </div>
-              <h3>{card.title}{card.badge && <em>{card.badge}</em>}</h3>
-              <p>{card.caption}</p>
-            </>
-          );
-          return card.link ? (
-            <a className="card" key={card.id} href={card.link} target="_blank" rel="noopener noreferrer">{body}</a>
-          ) : (
-            <div className="card" key={card.id}>{body}</div>
-          );
-        })}
+        {shown.map((card) => (
+          // The whole card is clickable; the button in the title makes it work from a keyboard too.
+          <div className="card" key={card.id} onClick={() => setOpen(card)}>
+            <div className="card-pic">
+              <img className="card-glow" src={card.cover} alt="" loading="lazy" />
+              <img className="card-img" src={card.cover} alt="" loading="lazy" data-id={card.id} />
+            </div>
+            <h3>
+              <button type="button" aria-haspopup="dialog">{card.title}</button>
+              {card.badge && <em>{card.badge}</em>}
+            </h3>
+            <p>{card.caption}</p>
+          </div>
+        ))}
       </div>
       <button type="button" className="show-all" aria-expanded={all} onClick={() => setAll(!all)}>
         {all ? "Show fewer" : `Show ${projectCards.length - CARDS_SHOWN} more`}
       </button>
+      {open && <ProjectPopup card={open} onClose={() => setOpen(null)} />}
     </section>
   );
 };

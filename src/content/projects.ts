@@ -186,7 +186,7 @@ export const projects: Project[] = [
     externalLinks: [
       { label: "GitHub", url: "https://github.com/krishbhagirath/GitCheck" },
       { label: "Devpost", url: "https://devpost.com/software/gitcheck" },
-      { label: "Live Site", url: "https://gdg-gitcheck.vercel.app" }
+      { label: "Live site", url: "https://gdg-gitcheck.vercel.app" }
     ],
     category: "personal",
     subcategory: "software"

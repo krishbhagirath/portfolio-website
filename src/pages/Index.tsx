@@ -5,6 +5,7 @@ import { Timeline } from "@/components/site/Timeline";
 import { DeskBoundary, DeskLoading } from "@/components/desk/DeskFallback";
 import { contact } from "@/content/contact";
 import { hero } from "@/content/hero";
+import { reportVisit } from "@/lib/visit";
 import "@/components/site/site.css";
 
 const Desk = lazy(() => import("@/components/desk/Desk"));
@@ -47,6 +48,8 @@ const Index = () => {
     setRevealed(false);
     setDesk(true);
   };
+
+  useEffect(reportVisit, []);
 
   useEffect(() => {
     document.documentElement.classList.add("site-dark");
@@ -97,6 +100,7 @@ const Index = () => {
             <a href={contact.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</a>
           </div>
           <button type="button" className="to-desk" onClick={backToDesk}>Back to my desk</button>
+          <p className="privacy">I get an email when a visit comes from a company’s network. It never says who you are, and I don’t save IP addresses.</p>
         </footer>
       </div>
       {desk && (

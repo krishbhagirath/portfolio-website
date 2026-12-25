@@ -100,11 +100,11 @@ const cards: Card[] = [
   },
   {
     id: "fpga-image-decompressor", cover: "/cards/fpga.webp", caption: "Rebuilds compressed images in SystemVerilog.",
-    about: "A hardware image decoder on a Cyclone IV FPGA that outputs 224×168 images over VGA, built with a partner for COE 3DQ5.",
+    about: "A hardware decoder project for a custom compressed image format (.mic20), targeting a Cyclone IV FPGA with 224×168 VGA output. Built with a partner.",
     points: [
-      "Implements the inverse DCT, chroma upsampling and YUV-to-RGB conversion stages",
-      "Overlapping fetch, compute and write reached 99% utilization on 2 IDCT multipliers, against a 97.5% target",
-      "Meets timing at 50 MHz and matches the software model exactly in simulation",
+      "The format decodes in three stages: lossless decoding and dequantization, inverse DCT, then chroma upsampling and YUV-to-RGB",
+      "Our SystemVerilog IDCT overlaps fetch, compute and write for 99% multiplier utilization, and the colour stage outputs 4 pixels every 12 cycles",
+      "Both match the software model exactly in simulation and meet 50 MHz timing",
     ],
     tools: "SystemVerilog, Quartus, Questa, DE2-115",
   },

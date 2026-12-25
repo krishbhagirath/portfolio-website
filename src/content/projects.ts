@@ -396,6 +396,21 @@ export const projects: Project[] = [
   },
 
   {
+    id: "fpga-image-decompressor",
+    title: "FPGA Image Decompressor",
+    description: "Image decoder in SystemVerilog that rebuilds compressed images on an FPGA.",
+    thumbnail: "/cards/fpga.webp",
+    images: ["/cards/fpga.webp"],
+    tags: ["SystemVerilog", "Quartus", "FPGA", "DE2-115", "Questa"],
+    overview: "Rebuilds 224×168 images on a DE2-115 FPGA and displays them over VGA. Covers the inverse DCT, chroma upsampling and colour conversion stages.",
+    details: [
+      "• Inverse DCT stage reaches 99.0% multiplier utilization with two multipliers, against a 97.5% target.",
+      "• Output matches the software model exactly in simulation, and the design meets timing at 50 MHz.",
+    ],
+    category: "school"
+  },
+
+  {
     id: "programmable-logic-design",
     title: "Programmable Logic Design",
     description: "Digital logic labs, from breadboard gates to Verilog on an FPGA.",

@@ -82,7 +82,7 @@ const cards: Card[] = [
     about: "Predicts who will win each NBA game and shows the numbers behind the pick.",
     points: [
       "Trained on more than 17,000 games from over 8 seasons",
-      "Publishes new win probabilities for each day’s games",
+      "Runs by itself every morning at 6 and publishes that day’s win probabilities",
       "Compares each team’s last 10 games side by side, so you can see where one has the edge",
     ],
     tools: "Python, scikit-learn, Next.js",
@@ -97,6 +97,16 @@ const cards: Card[] = [
       "Judges review every submission from one dashboard with secure sign-in",
     ],
     tools: "Next.js, Python, FastAPI, LangGraph, Gemini",
+  },
+  {
+    id: "fpga-image-decompressor", cover: "/cards/fpga.webp", caption: "Turns compressed image data back into a picture.",
+    about: "A chip design that rebuilds a compressed image and shows it on a screen, made with a partner for a digital systems course.",
+    points: [
+      "Handles two of the three decoding stages: rebuilding the image block by block, then converting it to full colour",
+      "Keeps its multipliers busy 99% of the time, above the course’s 97.5% target",
+      "Runs at 50 MHz, and matched the software version exactly in simulation",
+    ],
+    tools: "SystemVerilog, Quartus, Questa, DE2-115 FPGA",
   },
   {
     id: "spatial-mapper", cover: "/cards/spatial.webp", caption: "Spins a sensor to scan rooms in 3D.",

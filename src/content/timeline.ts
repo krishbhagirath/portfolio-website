@@ -2,15 +2,15 @@ import { education, volunteerExperience, workExperience, type ExperienceItem } f
 
 /** One-line summary, small logo and optional shorter labels per organization. Bullet points and dates come from experience.ts. */
 const extras: Record<string, { logo: string; line: string; name?: string; role?: string }> = {
-  "McMaster Exoskeleton": { logo: "macexo", line: "Predicting how much each leg joint should push" },
-  "MobilitiQ": { logo: "mobilitiq", line: "Simulating ride-hailing and ambulance fleets" },
-  "McMaster Aerial & Drone Robotics Club": { logo: "drone", line: "Helping drones spot targets and follow walls", name: "McMaster Drone Club" },
-  "McMaster Artificial Intelligence Society": { logo: "macai", line: "Fine-tuning vision transformers to catch deepfakes", name: "McMaster AI Society" },
-  "Novologic": { logo: "novologic", line: "Faster dashboards and an AI assistant for clients" },
-  "McMaster Robosub": { logo: "robosub", line: "Helping an underwater robot see", name: "McMaster RoboSub" },
-  "McMaster MedT": { logo: "medt", line: "Helped build CradleWatch and VALID" },
+  "McMaster Exoskeleton": { logo: "macexo", line: "Joint-torque prediction with a PyTorch TCN" },
+  "MobilitiQ": { logo: "mobilitiq", line: "Fleet simulation, demand forecasting and RL" },
+  "McMaster Aerial & Drone Robotics Club": { logo: "drone", line: "Computer vision and LiDAR navigation for drones", name: "McMaster Drone Club" },
+  "McMaster Artificial Intelligence Society": { logo: "macai", line: "Fine-tuning vision transformers to detect deepfakes", name: "McMaster AI Society" },
+  "Novologic": { logo: "novologic", line: "Laravel backend performance and a RAG assistant" },
+  "McMaster Robosub": { logo: "robosub", line: "Computer vision for autonomous underwater vehicles", name: "McMaster RoboSub" },
+  "McMaster MedT": { logo: "medt", line: "ML for CradleWatch and VALID" },
   "Self-Employed": { logo: "book", line: "Math, physics and computer science", name: "Tutoring" },
-  "FIRST Robotics - Sabre Bytes Team 772": { logo: "first", line: "Led a programming team of 10", name: "FIRST Robotics 772" },
+  "FIRST Robotics - Sabre Bytes Team 772": { logo: "first", line: "C++ robot controls and swerve drive", name: "FIRST Robotics 772" },
   "McMaster Indian Association": { logo: "mia", line: "Cultural events on campus" },
   "UCMAS Teaching Assistant": { logo: "ucmas", line: "Taught Arduino, circuits and C", name: "UCMAS" },
   "DECA President": { logo: "deca", line: "Led a 30-member chapter", name: "DECA" },

@@ -14,9 +14,9 @@ export const workExperience: ExperienceItem[] = [
     period: "May 2026 - Present",
     logo: "/mobilitiq.png",
     responsibilities: [
-      "Made our Austin ride-hailing simulation run 19× faster",
-      "Built an ambulance simulator that plays out 6,000 emergency calls in 1.8 seconds",
-      "Trained AI models that forecast ride demand and decide where idle cars should go",
+      "Sped up an Austin ride-hailing simulator 19× with A* routing and k-d tree candidate pruning",
+      "Built a discrete-event EMS simulator: 6,000 calls and 300 ambulances on a 75K-node road graph in 1.8 s",
+      "Trained LSTM demand forecasts on 757K+ trips and PPO policies across 128 parallel simulators, served as ONNX through FastAPI",
     ]
   },
   {
@@ -25,9 +25,9 @@ export const workExperience: ExperienceItem[] = [
     period: "May 2025 - August 2025",
     logo: "/novologic.png",
     responsibilities: [
-      "Cut the dashboard’s slowest response times by more than half",
-      "Launched an AI document assistant that 20+ clients use every day",
-      "Cleaned up older code and raised test coverage from 65% to 100%",
+      "Cut dashboard API p95 latency from 480 to 210 ms with eager loading and composite MySQL indexes",
+      "Shipped a React RAG assistant using Gemini and semantic document search, used daily by 20+ clients",
+      "Moved 15+ Laravel controllers to services and repositories, taking test coverage from 65% to 100% in CI",
     ]
   },
   {
@@ -36,8 +36,8 @@ export const workExperience: ExperienceItem[] = [
     period: "Sept 2024 - Present",
     logo: "/medt.png",
     responsibilities: [
-      "Helped build CradleWatch, a baby monitor that texts parents when it sees distress",
-      "Helped build VALID, a CT scan predictor that won the Responsible AI Award at CUCAI",
+      "CradleWatch: real-time infant distress detection with MediaPipe and a Vision Transformer on a Raspberry Pi",
+      "VALID: a ClinicalBERT ensemble that predicts CT scan necessity, winner of the Responsible AI Award at CUCAI 2026",
     ]
   },
   {
@@ -47,9 +47,9 @@ export const workExperience: ExperienceItem[] = [
     logo: "/drone.png",
     github: "https://github.com/McMaster-Drone-Club",
     responsibilities: [
-      "Trained and compared models that spot circular targets, reaching 95% accuracy within 5 m",
-      "Test flight code in simulation before it goes near a real drone",
-      "Building a LiDAR system that lets a drone follow walls without a full map",
+      "Benchmarked OpenCV HoughCircles against fine-tuned CNN detectors, reaching 95% detection accuracy within 5 m",
+      "Validating autonomy logic in software-in-the-loop (SITL) simulation with DroneKit on Linux",
+      "Building 2D LiDAR wall-following on a Jetson Nano as a lighter alternative to SLAM",
     ]
   },
   {
@@ -59,9 +59,8 @@ export const workExperience: ExperienceItem[] = [
     logo: "/macai.png",
     github: "https://github.com/McMasterAI-Society/DeepFakeDetector",
     responsibilities: [
-      "Improved our vision transformer by 14% through fine-tuning",
-      "Helped build a detector that reached up to 96.7% accuracy on public benchmarks",
-      "Added heatmaps that show why an image was flagged",
+      "Fine-tuned DeiT vision transformers with MLP heads and differential learning rates, a 14% improvement",
+      "Part of a 6-person team behind a CNN, ViT, FFT and gradient hybrid with up to 96.7% accuracy",
     ]
   },
   {
@@ -71,9 +70,9 @@ export const workExperience: ExperienceItem[] = [
     logo: "/macexo.jpg",
     github: "https://github.com/macexo/exoskeleton-ml",
     responsibilities: [
-      "Trained the model that turns leg sensor readings into hip and knee torques",
-      "Found that one person’s data was skewing our results, and set up fairer testing",
-      "Caught 5 bugs in the on-device code, including one that swapped two joints",
+      "Trained a PyTorch TCN that maps 28 IMU and joint-angle signals to 4 hip and knee torques",
+      "Added leave-one-subject-out cross-validation after finding that 1 of 15 subjects drove model selection",
+      "Benchmarked ONNX Runtime 3.9× faster than PyTorch, and caught 5 integration bugs in the Raspberry Pi code",
     ]
   },
   {
@@ -82,8 +81,8 @@ export const workExperience: ExperienceItem[] = [
     period: "Feb 2025 - Sep 2025",
     logo: "/robosub.png", // Replace with Robosub logo
     responsibilities: [
-      "Researched datasets and hardware to find vision models that suit an underwater robot",
-      "Used ROS2 and Gazebo to try ideas in simulation",
+      "Researched datasets and benchmarked hardware and software for vision on an autonomous underwater vehicle",
+      "Worked with ROS2 and Gazebo for simulation, and PyTorch and TensorFlow for models",
     ]
   },
   {
@@ -92,8 +91,8 @@ export const workExperience: ExperienceItem[] = [
     period: "Sept 2021 - Present",
     logo: "/book.png", // Replace with book/education icon
     responsibilities: [
-      "Help high school students with math, physics and computer science",
-      "Focus on core ideas, so they feel confident solving problems on their own",
+      "Tutor high school students in math, physics and computer science",
+      "Focus on core concepts and problem-solving over memorizing steps",
     ]
   },
   {
@@ -102,9 +101,9 @@ export const workExperience: ExperienceItem[] = [
     period: "Feb 2021 - Sept 2023",
     logo: "/first.png", // Replace with FIRST Robotics logo
     responsibilities: [
-      "Led 10 programmers writing the robot’s control code in C++",
-      "Built a swerve drive that lines up with targets to within 2 degrees",
-      "Taught new members C++ and Java",
+      "Led 10 programmers building C++/WPILib controls with CAN bus and 50 Hz PID loops",
+      "Built a 4-module field-oriented swerve drive with Limelight vision, aligning to targets within ±2°",
+      "Ran C++ and Java training on object-oriented design",
     ]
   }
 ];
@@ -126,8 +125,8 @@ export const volunteerExperience: ExperienceItem[] = [
     period: "Sept 2022 - Sept 2024",
     logo: "/ucmas.png", // Replace with UCMAS logo
     responsibilities: [
-      "Promoted to teaching assistant after finishing the robotics program",
-      "Taught Arduino, circuits and C to students of all levels",
+      "Taught Arduino, circuits and C programming after being promoted from the robotics program",
+      "Helped students debug their robotics builds, adapting lessons to each skill level",
     ]
   },
   {
@@ -136,9 +135,9 @@ export const volunteerExperience: ExperienceItem[] = [
     period: "Sept 2022 - June 2024",
     logo: "/deca.png", // Replace with DECA logo
     responsibilities: [
-      "Led a 30-member chapter",
-      "Led a business plan that won at the provincial level",
-      "Paired senior and junior members for mentoring",
+      "Led a 30-member chapter and its executive team",
+      "Led a business plan that won at the provincial level in 2022–2023",
+      "Set up knowledge-sharing sessions between senior executives and junior members",
     ]
   },
 ];

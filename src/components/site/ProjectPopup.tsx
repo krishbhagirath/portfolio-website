@@ -6,7 +6,7 @@ interface ProjectPopupProps {
   onClose: () => void;
 }
 
-/** A small window with a few points about one project. Closes with the X, Esc, or a click outside it. */
+/** A small window with the details of one project. Closes with the X, Esc, or a click outside it. */
 export const ProjectPopup = ({ card, onClose }: ProjectPopupProps) => {
   const ref = useRef<HTMLDialogElement>(null);
 
@@ -25,14 +25,16 @@ export const ProjectPopup = ({ card, onClose }: ProjectPopupProps) => {
       onCancel={onClose}
       onClick={(e) => e.target === e.currentTarget && onClose()}
     >
+      <button type="button" className="popup-close" aria-label="Close" onClick={onClose}>
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" /></svg>
+      </button>
       <div className="popup-body">
         <img src={card.cover} alt="" data-id={card.id} />
-        <button type="button" className="popup-close" aria-label="Close" onClick={onClose}>
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" /></svg>
-        </button>
         <div className="popup-text">
           <h3 id="popup-title">{card.title}{card.badge && <em>{card.badge}</em>}</h3>
+          <p>{card.about}</p>
           <ul>{card.points.map((point) => <li key={point}>{point}</li>)}</ul>
+          <p className="popup-tools">Made with {card.tools}</p>
           {card.links.length > 0 && (
             <div className="links">
               {card.links.map((link) => (

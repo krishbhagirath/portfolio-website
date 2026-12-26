@@ -110,16 +110,6 @@ export const workExperience: ExperienceItem[] = [
 
 export const volunteerExperience: ExperienceItem[] = [
   {
-    title: "First Year Representative",
-    organization: "McMaster Indian Association",
-    period: "Sept 2024 - Aug 2025",
-    logo: "/MIA-modified.png", // Replace with MIA logo
-    responsibilities: [
-      "Organized events that shared Indian culture on campus",
-      "Teamed up with other student groups to get more people involved",
-    ]
-  },
-  {
     title: "Teaching Assistant",
     organization: "UCMAS Teaching Assistant",
     period: "Sept 2022 - Sept 2024",
@@ -150,7 +140,7 @@ export const education: ExperienceItem[] = [
     logo: "/mcmaster.png", // Replace with McMaster logo
     responsibilities: [
       "3.9 / 4.0 GPA",
-      "Dean’s Honour List in first year",
+      "Dean’s Honour List in both first and second year",
       "$20,000+ in entrance scholarships",
     ]
   },
@@ -162,7 +152,7 @@ export const education: ExperienceItem[] = [
     responsibilities: [
       "98%+ average across all four years",
       "Led the robotics programming team and the DECA chapter",
-      "Varsity soccer captain and peer tutor",
+      "Peer tutor",
     ]
   }
 ];

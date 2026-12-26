@@ -11,11 +11,10 @@ const extras: Record<string, { logo: string; line: string; name?: string; role?:
   "McMaster MedT": { logo: "medt", line: "ML for CradleWatch and VALID" },
   "Self-Employed": { logo: "book", line: "Math, physics and computer science", name: "Tutoring" },
   "FIRST Robotics - Sabre Bytes Team 772": { logo: "first", line: "C++ robot controls and swerve drive", name: "FIRST Robotics 772" },
-  "McMaster Indian Association": { logo: "mia", line: "Cultural events on campus" },
   "UCMAS Teaching Assistant": { logo: "ucmas", line: "Taught Arduino, circuits and C", name: "UCMAS" },
   "DECA President": { logo: "deca", line: "Led a 30-member chapter", name: "DECA" },
-  "McMaster University": { logo: "mcmaster", line: "First-year Dean’s Honour List", role: "B.Eng, Computer Engineering" },
-  "Sandwich Secondary School": { logo: "sandwich", line: "98%+ average, varsity soccer captain", role: "High school diploma" },
+  "McMaster University": { logo: "mcmaster", line: "Dean’s Honour List, two years in a row", role: "B.Eng, Computer Engineering" },
+  "Sandwich Secondary School": { logo: "sandwich", line: "98%+ average, robotics and DECA lead", role: "High school diploma" },
 };
 
 const MONTHS = "JanFebMarAprMayJunJulAugSepOctNovDec";

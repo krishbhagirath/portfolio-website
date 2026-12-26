@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from "react";
-import { CARDS_SHOWN, projectCards } from "@/content/cards";
+import { CARDS_SHOWN, projectCards, projectTypes, type ProjectType } from "@/content/cards";
 import { ProjectPopup } from "./ProjectPopup";
 
 export const ProjectCards = () => {
+  const [type, setType] = useState<ProjectType | null>(null);
   const [all, setAll] = useState(false);
   const [open, setOpen] = useState<(typeof projectCards)[number] | null>(null);
   const gridRef = useRef<HTMLDivElement>(null);
@@ -33,14 +34,24 @@ export const ProjectCards = () => {
       seen.disconnect();
       middle.disconnect();
     };
-  }, [all]);
+  }, [all, type]);
 
-  const shown = all ? projectCards : projectCards.slice(0, CARDS_SHOWN);
+  // A chosen type shows all of its projects; "Show more" is only for the full list.
+  const shown = type ? projectCards.filter((card) => card.types.includes(type)) : all ? projectCards : projectCards.slice(0, CARDS_SHOWN);
 
   return (
     <section className="wrap" id="projects">
-      <h2>Things I’ve built</h2>
-      <div className="cards" ref={gridRef}>
+      <div className="projects-head">
+        <h2>Things I’ve built</h2>
+        <div className="tabs" role="group" aria-label="Filter projects">
+          {[null, ...projectTypes].map((t) => (
+            <button key={t ?? "All"} type="button" aria-pressed={t === type} onClick={() => setType(t)}>
+              {t ?? "All"}
+            </button>
+          ))}
+        </div>
+      </div>
+      <div className="cards" key={type ?? "All"} ref={gridRef} data-filtered={type !== null}>
         {shown.map((card) => (
           // The whole card is clickable; the button in the title makes it work from a keyboard too.
           <div className="card" key={card.id} onClick={() => setOpen(card)}>
@@ -56,9 +67,11 @@ export const ProjectCards = () => {
           </div>
         ))}
       </div>
-      <button type="button" className="show-all" aria-expanded={all} onClick={() => setAll(!all)}>
-        {all ? "Show fewer" : `Show ${projectCards.length - CARDS_SHOWN} more`}
-      </button>
+      {!type && (
+        <button type="button" className="show-all" aria-expanded={all} onClick={() => setAll(!all)}>
+          {all ? "Show fewer" : `Show ${projectCards.length - CARDS_SHOWN} more`}
+        </button>
+      )}
       {open && <ProjectPopup card={open} onClose={() => setOpen(null)} />}
     </section>
   );

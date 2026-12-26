@@ -33,7 +33,7 @@ export const workExperience: ExperienceItem[] = [
   {
     title: "Software Developer",
     organization: "McMaster MedT",
-    period: "Sept 2024 - Present",
+    period: "Sept 2024 - May 2026",
     logo: "/medt.png",
     responsibilities: [
       "CradleWatch: real-time infant distress detection with MediaPipe and a Vision Transformer on a Raspberry Pi",
@@ -41,7 +41,7 @@ export const workExperience: ExperienceItem[] = [
     ]
   },
   {
-    title: "Machine Learning Developer",
+    title: "Software Developer",
     organization: "McMaster Aerial & Drone Robotics Club",
     period: "Oct 2025 - Present",
     logo: "/drone.png",
@@ -55,7 +55,7 @@ export const workExperience: ExperienceItem[] = [
   {
     title: "Machine Learning Project Member",
     organization: "McMaster Artificial Intelligence Society",
-    period: "Oct 2025 - Present",
+    period: "Oct 2025 - May 2026",
     logo: "/macai.png",
     github: "https://github.com/McMasterAI-Society/DeepFakeDetector",
     responsibilities: [
@@ -64,7 +64,7 @@ export const workExperience: ExperienceItem[] = [
     ]
   },
   {
-    title: "Software Developer",
+    title: "Software Developer - AI/ML Team",
     organization: "McMaster Exoskeleton",
     period: "Oct 2026 - Present",
     logo: "/macexo.jpg",

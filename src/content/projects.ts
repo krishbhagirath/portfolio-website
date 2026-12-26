@@ -99,7 +99,11 @@ export const projects: Project[] = [
       "  • Next.js frontend for image upload and results visualization.",
       "  • FastAPI backend for model inference and API endpoints."
     ],
-    externalLinks: [{ label: "GitHub", url: "https://github.com/McMasterAI-Society/DeepFakeDetector" }],
+    externalLinks: [
+      { label: "GitHub", url: "https://github.com/McMasterAI-Society/DeepFakeDetector" },
+      { label: "Paper", url: "https://www.deepfake-detector.app/papers/DeepFake-Detector-CUCAI-Submission.pdf" },
+      { label: "Live demo", url: "https://www.deepfake-detector.app/" },
+    ],
     category: "personal",
     subcategory: "ml",
     featured: true

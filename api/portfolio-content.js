@@ -11,8 +11,8 @@ I am a student going into my 3rd year of Computer Engineering at McMaster Univer
     • Optimized SQL and Laravel Eloquent queries on MySQL to improve schema organization and query efficiency.
     • Built an LLM-based chatbot with React to enhance app navigation and reduce reliance on manual support.
     • Increased feature test coverage from ∼65% to ∼95% through systematic edge-case testing across agile sprints.
-- **Software Developer @ McMaster MedT (Sept 2024 - Present):** Helped build CradleWatch (an infant monitoring system) and contributed to VALID (a clinical NLP model).
-- **Machine Learning Developer @ McMaster Aerial & Drone Robotics (Oct 2025 - Present):** 
+- **Software Developer @ McMaster MedT (Sept 2024 - May 2026):** Helped build CradleWatch (an infant monitoring system) and contributed to VALID (a clinical NLP model).
+- **Software Developer @ McMaster Aerial & Drone Robotics (Oct 2025 - Present):** 
     • Designing real-time circle detection algorithms with Python & YOLO to perform mission-specific vision tasks.
     • Developing software-in-the-loop (SITL) drone simulations on Linux VM with DroneKit to validate autonomy logic.
     • Optimizing model inference for deployment on Jetson Nano, allowing for fast, stable onboard perception.

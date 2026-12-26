@@ -1,10 +1,14 @@
 import { useLayoutEffect, useRef } from "react";
 import type { projectCards } from "@/content/cards";
+import { ProjectFigures } from "./ProjectFigures";
 
 interface ProjectPopupProps {
   card: (typeof projectCards)[number];
   onClose: () => void;
 }
+
+/** Turns "**text**" into bold text. */
+const withBold = (text: string) => text.split("**").map((part, i) => (i % 2 ? <strong key={i}>{part}</strong> : part));
 
 /** A small window with the details of one project. Closes with the X, Esc, or a click outside it. */
 export const ProjectPopup = ({ card, onClose }: ProjectPopupProps) => {
@@ -33,7 +37,8 @@ export const ProjectPopup = ({ card, onClose }: ProjectPopupProps) => {
         <div className="popup-text">
           <h3 id="popup-title">{card.title}{card.badge && <em>{card.badge}</em>}</h3>
           <p>{card.about}</p>
-          <ul>{card.points.map((point) => <li key={point}>{point}</li>)}</ul>
+          <ul>{card.points.map((point) => <li key={point}>{withBold(point)}</li>)}</ul>
+          <ProjectFigures id={card.id} />
           <p className="popup-tools">Made with {card.tools}</p>
           {card.links.length > 0 && (
             <div className="links">

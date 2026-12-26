@@ -33,7 +33,7 @@ export const workExperience: ExperienceItem[] = [
   {
     title: "Software Developer",
     organization: "McMaster MedT",
-    period: "Sept 2024 - Present",
+    period: "Sept 2024 - May 2026",
     logo: "/medt.png",
     responsibilities: [
       "CradleWatch: real-time infant distress detection with MediaPipe and a Vision Transformer on a Raspberry Pi",
@@ -41,7 +41,7 @@ export const workExperience: ExperienceItem[] = [
     ]
   },
   {
-    title: "Machine Learning Developer",
+    title: "Software Developer",
     organization: "McMaster Aerial & Drone Robotics Club",
     period: "Oct 2025 - Present",
     logo: "/drone.png",
@@ -55,7 +55,7 @@ export const workExperience: ExperienceItem[] = [
   {
     title: "Machine Learning Project Member",
     organization: "McMaster Artificial Intelligence Society",
-    period: "Oct 2025 - Present",
+    period: "Oct 2025 - May 2026",
     logo: "/macai.png",
     github: "https://github.com/McMasterAI-Society/DeepFakeDetector",
     responsibilities: [
@@ -64,7 +64,7 @@ export const workExperience: ExperienceItem[] = [
     ]
   },
   {
-    title: "Software Developer",
+    title: "Software Developer - AI/ML Team",
     organization: "McMaster Exoskeleton",
     period: "Oct 2026 - Present",
     logo: "/macexo.jpg",
@@ -110,16 +110,6 @@ export const workExperience: ExperienceItem[] = [
 
 export const volunteerExperience: ExperienceItem[] = [
   {
-    title: "First Year Representative",
-    organization: "McMaster Indian Association",
-    period: "Sept 2024 - Aug 2025",
-    logo: "/MIA-modified.png", // Replace with MIA logo
-    responsibilities: [
-      "Organized events that shared Indian culture on campus",
-      "Teamed up with other student groups to get more people involved",
-    ]
-  },
-  {
     title: "Teaching Assistant",
     organization: "UCMAS Teaching Assistant",
     period: "Sept 2022 - Sept 2024",
@@ -150,7 +140,7 @@ export const education: ExperienceItem[] = [
     logo: "/mcmaster.png", // Replace with McMaster logo
     responsibilities: [
       "3.9 / 4.0 GPA",
-      "Dean’s Honour List in first year",
+      "Dean’s Honour List in both first and second year",
       "$20,000+ in entrance scholarships",
     ]
   },
@@ -162,7 +152,7 @@ export const education: ExperienceItem[] = [
     responsibilities: [
       "98%+ average across all four years",
       "Led the robotics programming team and the DECA chapter",
-      "Varsity soccer captain and peer tutor",
+      "Peer tutor",
     ]
   }
 ];
